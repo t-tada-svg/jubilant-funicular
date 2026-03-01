@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>近未来演出手法 比較表</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Noto Sans JP','Meiryo',sans-serif; font-size: 13px; background: #f0f0f0; color: #1a1a1a; padding: 24px; }
+  .sheet { background: #fff; max-width: 1020px; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .title-bar { background: #1f497d; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .title-bar .doc-title { font-size: 14px; font-weight: 700; letter-spacing: 0.05em; }
+  .title-bar .doc-meta { font-size: 11px; opacity: 0.75; }
+  .info-row { background: #dce6f1; border-bottom: 2px solid #1f497d; padding: 5px 16px; display: flex; gap: 32px; font-size: 11px; color: #2e4a6e; }
+  .info-row span { font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr:first-child th { background: #1f497d; color: #fff; font-size: 11px; font-weight: 700; padding: 7px 8px; text-align: center; border: 1px solid #17375e; white-space: nowrap; }
+  thead tr:first-child th:nth-child(2) { text-align: left; }
+  thead tr:last-child th { background: #dce6f1; color: #1f497d; font-size: 10px; font-weight: 500; padding: 3px 8px; border: 1px solid #b8cce4; text-align: center; white-space: nowrap; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: #fffde7 !important; }
+  tbody tr.selected td { background: #fff2cc !important; }
+  tbody td { padding: 8px 8px; border: 1px solid #d0d7e0; vertical-align: middle; line-height: 1.4; }
+  .col-num { background: #dce6f1 !important; color: #666; font-size: 11px; text-align: center; width: 26px; border: 1px solid #b8cce4 !important; cursor: default !important; }
+  tbody tr:nth-child(4n+1) td:not(.col-num), tbody tr:nth-child(4n+2) td:not(.col-num) { background: #fff; }
+  tbody tr:nth-child(4n+3) td:not(.col-num), tbody tr:nth-child(4n+4) td:not(.col-num) { background: #f7faff; }
+  tbody tr.best-row td:not(.col-num) { background: #e2efda !important; }
+  tbody tr.best-row:hover td:not(.col-num) { background: #c6e0b4 !important; }
+  .method-name { font-weight: 700; font-size: 12px; }
+  .method-tool { font-size: 10px; color: #666; margin-top: 2px; }
+  .cost-free { color: #375623; font-weight: 700; }
+  .cost-low  { color: #375623; }
+  .cost-mid  { color: #7f6000; }
+  .cost-high { color: #9c0006; font-weight: 700; }
+  .stars { color: #f0a000; }
+  .stars-empty { color: #ccc; }
+  .bar-wrap { display: flex; align-items: center; gap: 5px; }
+  .bar-bg { flex: 1; height: 10px; background: #e0e0e0; border: 1px solid #ccc; overflow: hidden; }
+  .bar-fill { height: 100%; }
+  .bar-val { font-size: 11px; font-weight: 700; min-width: 22px; text-align: right; }
+  .rank { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; min-width: 44px; text-align: center; }
+  .rank-s { background: #1f497d; color: #fff; }
+  .rank-a { background: #375623; color: #fff; }
+  .rank-b { background: #7f6000; color: #fff; }
+  .rank-c { background: #808080; color: #fff; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 5px; margin: 1px 2px 1px 0; background: #dce6f1; color: #1f497d; border: 1px solid #b8cce4; }
+  .tag.green { background: #e2efda; color: #375623; border-color: #a9d08e; }
+  .tag.orange { background: #fce4d6; color: #843c0c; border-color: #f4b183; }
+  .detail-panel { display: none; }
+  .detail-panel td { padding: 0 !important; border-top: 2px solid #1f497d !important; }
+  .detail-inner { background: #f7faff; padding: 12px 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .detail-block h4 { font-size: 11px; font-weight: 700; color: #1f497d; background: #dce6f1; padding: 3px 8px; margin-bottom: 6px; border-left: 3px solid #1f497d; }
+  .detail-block ul { list-style: none; display: flex; flex-direction: column; gap: 4px; padding-left: 2px; }
+  .detail-block ul li { font-size: 11px; line-height: 1.5; }
+  .detail-block ul li::before { content: '・'; color: #1f497d; }
+  .verdict-bar { background: #fff; border: 1px solid #b8cce4; padding: 8px 12px; margin-top: 4px; font-size: 12px; color: #1f497d; font-weight: 500; grid-column: 1 / -1; border-left: 4px solid #1f497d; line-height: 1.6; }
+  .footer { background: #dce6f1; border-top: 2px solid #1f497d; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #2e4a6e; }
+  .footer-verdict { font-weight: 700; color: #1f497d; }
+  .legend-row { padding: 5px 16px; background: #fff; border-top: 1px solid #d0d7e0; display: flex; gap: 20px; font-size: 10px; color: #666; flex-wrap: wrap; align-items: center; }
+  .legend-box { width: 12px; height: 12px; display: inline-block; border: 1px solid #ccc; vertical-align: middle; margin-right: 3px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="title-bar">
+    <div class="doc-title">近未来演出手法 比較分析表 ― 経営層プレゼン向け</div>
+    <div class="doc-meta">作成：多田哲也 ／ 2026.03.01 ／ 大熊役員基準（ROI・スケーラビリティ評価）</div>
+  </div>
+  <div class="info-row">
+    <div>評価軸：<span>初期コスト ／ 月間運用費 ／ 経営層インパクト ／ 準備時間 ／ ROI効率</span></div>
+    <div>※ 行をクリックすると詳細展開</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th></th>
+        <th style="text-align:left">演出手法（使用ツール）</th>
+        <th>難易度</th>
+        <th>初期コスト</th>
+        <th>月間運用費</th>
+        <th>準備時間</th>
+        <th>経営層インパクト</th>
+        <th>ROI効率</th>
+        <th>推奨ランク</th>
+        <th>特徴タグ</th>
+      </tr>
+      <tr>
+        <th></th>
+        <th></th>
+        <th>★5段階</th>
+        <th>円（想定）</th>
+        <th>継続費用</th>
+        <th>実装工数</th>
+        <th>/ 10点</th>
+        <th>/ 10点</th>
+        <th>S / A / B / C</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+  <div class="legend-row">
+    <span><span class="legend-box" style="background:#e2efda;border-color:#a9d08e"></span>最推奨行</span>
+    <span><span class="legend-box" style="background:#fff2cc;border-color:#f0a000"></span>選択中</span>
+    <span>コスト：<b style="color:#375623">緑=低</b> / <b style="color:#7f6000">橙=中</b> / <b style="color:#9c0006">赤=高</b></span>
+    <span>★多いほど習得に時間がかかる</span>
+  </div>
+  <div class="footer">
+    <div class="footer-verdict">📌 大熊役員基準 最適解：「ライブ操作型ダッシュボード」＋「立体音響」の組み合わせ ― 最小コストで最大のROI証明</div>
+    <div>全4手法</div>
+  </div>
+</div>
+
+<script>
+const rows = [
+  {
+    best: true,
+    name: 'ライブ操作型ダッシュボード',
+    tool: 'Power BI / Tableau / Looker Studio',
+    difficulty: 4,
+    costInit: '¥0〜20,000円/月', costInitC: 'cost-mid',
+    costOps: '¥0〜20,000円', costOpsC: 'cost-mid',
+    prep: '2〜5日',
+    impact: 9.5, roi: 9.2, rank: 'S',
+    tags: [{l:'ROI現場証明',c:'green'},{l:'リアルタイム',c:'green'},{l:'戦略会議化',c:''},{l:'再利用可能',c:'green'}],
+    tools: ['Power BI（Microsoft 365付属・追加費用なし）','Tableau Public（無料版あり）','Google Looker Studio（完全無料）'],
+    effects: ['質疑応答がそのままシミュレーション会議になる','「投資額10%増なら？」に即座に数値で回答','大熊役員の計算チェックに正面から対応','一度作成すれば複数会議で再利用可能'],
+    risks: ['データ準備に2〜5日の工数が必要','ライブ操作失敗時のバックアッププランを用意','Wi-Fi接続必須（オフライン版も準備推奨）'],
+    verdict: '【最推奨】経営層が想定外の質問をした瞬間にグラフが動く体験は圧倒的。「この組織はデータを完全掌握している」という印象を一瞬で植え付ける。スケーラビリティも最高評価。'
+  },
+  {
+    best: false,
+    name: '透過オーバーレイ演出',
+    tool: 'OBS Studio / mmhmm',
+    difficulty: 2,
+    costInit: '¥0〜5,000円（初回のみ）', costInitC: 'cost-free',
+    costOps: '¥0〜1,500円', costOpsC: 'cost-free',
+    prep: '2〜4時間',
+    impact: 7.8, roi: 8.1, rank: 'A',
+    tags: [{l:'HUD風演出',c:''},{l:'情報掌握感',c:'green'},{l:'リモート対応',c:''},{l:'コスパ優秀',c:'green'}],
+    tools: ['OBS Studio（完全無料・オープンソース）','mmhmm（月額$13〜）','Keynote（Mac標準・無料）'],
+    effects: ['データが「手元にある」掌握感を演出','発表者とスライドを1画面に統合表示','SF映画的な没入感でプレゼン記憶度向上','Zoom・Teams両対応'],
+    risks: ['初回セットアップに2〜3時間の習得時間','PCスペックによっては処理負荷高','カメラ画質に演出クオリティが依存'],
+    verdict: 'セットアップ後の再現性が高く毎回使い回しが効く。OBSは無料なのでまず試すべき手法。透過レイヤーでデータと発表者を同時表示できる点が差別化ポイント。'
+  },
+  {
+    best: false,
+    name: 'イマーシブ背景（AI管制センター）',
+    tool: 'Unreal Engine / Unity + 外注CG',
+    difficulty: 5,
+    costInit: '¥50,000〜200,000円', costInitC: 'cost-high',
+    costOps: '¥0（制作後）', costOpsC: 'cost-free',
+    prep: '1〜4週間',
+    impact: 8.5, roi: 5.8, rank: 'B',
+    tags: [{l:'世界観構築',c:''},{l:'カンファレンス向き',c:''},{l:'初期コスト大',c:'orange'},{l:'中長期施策',c:'orange'}],
+    tools: ['Unreal Engine 5（ソフト無料・工数が費用）','Unity（無料〜）','外注CG制作（¥5〜20万）','OBS仮想背景として連携'],
+    effects: ['「AI文化が根付いた組織」を視覚で証明','大型カンファレンス・対面プレゼンで最大効果','競合他社との差別化が圧倒的','一度制作すれば長期間使用可能'],
+    risks: ['初期制作コストが4手法中最大','専門知識または外注が必要','過剰演出のリスクあり','高スペックPC必須'],
+    verdict: '【中長期施策推奨】インパクトは最大級だが、コストと準備期間がかかりすぎる。P-UP neo Conference Vol.05等の大型イベントに向けた計画的投資として検討すべき。'
+  },
+  {
+    best: false,
+    name: '空間オーディオ（立体音響）',
+    tool: 'コンデンサーマイク + UIサウンド素材',
+    difficulty: 1,
+    costInit: '¥0〜30,000円（マイク購入時）', costInitC: 'cost-free',
+    costOps: '¥0', costOpsC: 'cost-free',
+    prep: '1〜2時間',
+    impact: 6.5, roi: 8.8, rank: 'A',
+    tags: [{l:'即実装可能',c:'green'},{l:'コスト最小',c:'green'},{l:'五感演出',c:''},{l:'組み合わせ推奨',c:''}],
+    tools: ['Zoom「ステレオオーディオを有効」設定（無料）','UI効果音素材（Freesound等・無料）','コンデンサーマイク（¥1〜3万）','Equalizer APO（PC音響調整・無料）'],
+    effects: ['重要データ表示時のUI音で自然に注意喚起','「細部まで気を配る組織」という印象形成','ライブ操作との組み合わせで相乗効果','五感への訴求でプレゼン記憶度向上'],
+    risks: ['単体ではインパクトが相対的に小さい','音声品質はマイク選定に依存','ハウリングリスク（事前テスト必須）'],
+    verdict: '単体では補助的だが ROI効率は4手法中2位。コスト0〜3万円で導入できるため初手として最もリスクが低い。「気づいた人だけ分かる洗練さ」が経営層に刺さる。'
+  }
+];
+
+let openId = null;
+
+function stars(n,max=5){return'<span class="stars">'+'★'.repeat(n)+'</span><span class="stars-empty">'+'★'.repeat(max-n)+'</span>';}
+function bar(v,c){return`<div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${v*10}%;background:${c}"></div></div><span class="bar-val">${v}</span></div>`;}
+
+function render(){
+  const tb=document.getElementById('tableBody');
+  tb.innerHTML='';
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    if(r.best)tr.className='best-row';
+    tr.id='main-'+i;
+    tr.onclick=()=>toggle(i);
+    const tags=r.tags.map(t=>`<span class="tag ${t.c}">${t.l}</span>`).join('');
+    tr.innerHTML=`
+      <td class="col-num">${i+1}</td>
+      <td><div class="method-name">${r.name}${r.best?' ★推奨':''}</div><div class="method-tool">${r.tool}</div></td>
+      <td style="text-align:center">${stars(r.difficulty)}</td>
+      <td class="${r.costInitC}">${r.costInit}</td>
+      <td class="${r.costOpsC}">${r.costOps}</td>
+      <td style="text-align:center">${r.prep}</td>
+      <td>${bar(r.impact,r.best?'#1f497d':'#70ad47')}</td>
+      <td>${bar(r.roi,'#c55a11')}</td>
+      <td style="text-align:center"><span class="rank rank-${r.rank.toLowerCase()}">${r.rank}</span></td>
+      <td>${tags}</td>
+    `;
+    tb.appendChild(tr);
+
+    const dr=document.createElement('tr');
+    dr.className='detail-panel';
+    dr.id='detail-'+i;
+    dr.innerHTML=`<td colspan="10"><div class="detail-inner">
+      <div class="detail-block"><h4>📦 使用ツール</h4><ul>${r.tools.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      <div class="detail-block"><h4>✅ 期待効果</h4><ul>${r.effects.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      <div class="detail-block"><h4>⚠️ リスク・注意点</h4><ul>${r.risks.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+      <div class="verdict-bar">💡 判定：${r.verdict}</div>
+    </div></td>`;
+    tb.appendChild(dr);
+  });
+}
+
+function toggle(i){
+  const dr=document.getElementById('detail-'+i);
+  const tr=document.getElementById('main-'+i);
+  if(openId===i){dr.style.display='none';tr.classList.remove('selected');openId=null;return;}
+  rows.forEach((_,j)=>{document.getElementById('detail-'+j).style.display='none';document.getElementById('main-'+j).classList.remove('selected');});
+  dr.style.display='table-row';
+  tr.classList.add('selected');
+  openId=i;
+}
+
+render();
+</script>
+</body>
+</html>
